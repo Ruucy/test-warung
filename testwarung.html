@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TokoOnline - E-commerce Sederhana</title>
+    <style>
+        /* Reset CSS */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        /* Header Styles */
+        header {
+            background: linear-gradient(135deg, #4a89dc 0%, #3b7bd4 100%);
+            color: white;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo-icon {
+            margin-right: 10px;
+            font-size: 2rem;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+        
+        nav ul li {
+            margin-left: 1.5rem;
+        }
+        
+        nav ul li a {
+            color: white;
+            text-decoration: none;
+            transition: color 0.3s;
+            font-weight: 500;
+        }
+        
+        nav ul li a:hover {
+            color: #e6e9ed;
+        }
+        
+        .cart-icon {
+            position: relative;
+            cursor: pointer;
+            font-size: 1.5rem;
+            padding: 0.5rem;
+        }
+        
+        .cart-count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: #e74c3c;
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+        
+        /* Main Content Styles */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+        
+        .hero {
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1607082350899-7e105aa886ae?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 3rem 2rem;
+            text-align: center;
+            margin-bottom: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .section-title {
+            text-align: center;
+            margin: 2rem 0;
+            color: #2c3e50;
+            font-size: 2rem;
+        }
+        
+        .products {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .product {
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .product:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+        }
+        
+        .product img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .product-info {
+            padding: 1.2rem;
+        }
+        
+        .product-title {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+            color: #2c3e50;
+        }
+        
+        .product-price {
+            font-weight: bold;
+            color: #e74c3c;
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+        
+        .add-to-cart {
+            background: linear-gradient(135deg, #4a89dc 0%, #3b7bd4 100%);
+            color: white;
+            border: none;
+            padding: 0.7rem 1.2rem;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.3s, transform 0.2s;
+            font-weight: 600;
+        }
+        
+        .add-to-cart:hover {
+            background: linear-gradient(135deg, #3b7bd4 0%, #2a65b8 100%);
+            transform: scale(1.02);
+        }
+        
+        /* Cart Styles */
+        .cart {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 400px;
+            height: 100vh;
+            background-color: white;
+            box-shadow: -2px 0 10px rgba(0,0,0,0.15);
+            transition: right 0.3s ease-in-out;
+            z-index: 1000;
+            padding: 1.5rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .cart.open {
+            right: 0;
+        }
+        
+        .cart h2 {
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.8rem;
+            border-bottom: 2px solid #eee;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+        }
+        
+        .cart h2:before {
+            content: "🛒";
+            margin-right: 10px;
+        }
+        
+        .cart-items {
+            margin-bottom: 1.5rem;
+            flex-grow: 1;
+        }
+        
+        .cart-item {
+            display: flex;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .cart-item img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            margin-right: 1rem;
+            border-radius: 4px;
+        }
+        
+        .cart-item-info {
+            flex-grow: 1;
+        }
+        
+        .cart-item-title {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .cart-item-price {
+            color: #e74c3c;
+            font-weight: 600;
+        }
+        
+        .cart-item-quantity {
+            display: flex;
+            align-items: center;
+            margin-top: 0.5rem;
+        }
+        
+        .quantity-btn {
+            background-color: #f5f7fa;
+            border: 1px solid #ddd;
+            width: 28px;
+            height: 28px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .quantity-input {
+            width: 45px;
+            text-align: center;
+            margin: 0 0.5rem;
+            padding: 0.3rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        
+        .remove-item {
+            color: #e74c3c;
+            background: none;
+            border: none;
+            cursor: pointer;
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .remove-item:before {
+            content: "❌";
+            margin-right: 5px;
+        }
+        
+        .cart-total {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin: 1.5rem 0;
+            text-align: right;
+            padding-top: 1rem;
+            border-top: 2px solid #eee;
+            color: #2c3e50;
+        }
+        
+        .checkout-btn {
+            background: linear-gradient(135deg, #4a89dc 0%, #3b7bd4 100%);
+            color: white;
+            border: none;
+            padding: 1rem 1.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 1.1rem;
+            transition: background 0.3s;
+            font-weight: 600;
+        }
+        
+        .checkout-btn:hover {
+            background: linear-gradient(135deg, #3b7bd4 0%, #2a65b8 100%);
+        }
+        
+        .close-cart {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: #777;
+        }
+        
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            display: none;
+            z-index: 999;
+        }
+        
+        .overlay.open {
+            display: block;
+        }
+        
+        /* Footer Styles */
+        footer {
+            background-color: #2c3e50;
+            color: white;
+            padding: 2.5rem 0;
+            text-align: center;
+            margin-top: 3rem;
+        }
+        
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+        
+        .footer-content p {
+            margin: 0.5rem 0;
+        }
+        
+        /* Responsive Styles */
+        @media (max-width: 768px) {
+            .cart {
+                width: 320px;
+            }
+            
+            .products {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+            
+            header {
+                flex-direction: column;
+                text-align: center;
+                padding: 1rem;
+            }
+            
+            nav ul {
+                margin-top: 1rem;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            nav ul li {
+                margin: 0.5rem;
+            }
+            
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .hero p {
+                font-size: 1rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .cart {
+                width: 100%;
+            }
+            
+            .products {
+                grid-template-columns: 1fr;
+            }
+            
+            .section-title {
+                font-size: 1.8rem;
+            }
+            
+            .logo {
+                font-size: 1.5rem;
+            }
+        }
+        
+        /* Notification */
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #4CAF50;
+            color: white;
+            padding: 1rem;
+            border-radius: 4px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            display: none;
+            z-index: 1000;
+            max-width: 300px;
+        }
+        
+        .notification.show {
+            display: block;
+            animation: fadeIn 0.3s, fadeOut 0.3s 2.7s forwards;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header Section -->
+    <header>
+        <div class="logo">
+            <span class="logo-icon">🛍️</span>
+            TokoOnline
+        </div>
+        <nav>
+            <ul>
+                <li><a href="#">Beranda</a></li>
+                <li><a href="#">Produk</a></li>
+                <li><a href="#">Kategori</a></li>
+                <li><a href="#">Tentang Kami</a></li>
+                <li><a href="#">Kontak</a></li>
+                <li class="cart-icon" id="cartButton">
+                    🛒
+                    <span class="cart-count">0</span>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container">
+        <section class="hero">
+            <h1>Selamat Datang di TokoOnline</h1>
+            <p>Temukan produk terbaik dengan harga terbaik untuk kebutuhan Anda</p>
+        </section>
+
+        <h2 class="section-title">Produk Terbaru</h2>
+        
+        <section class="products">
+            <!-- Product 1 -->
+            <div class="product">
+                <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80" alt="Sepatu Sneakers">
+                <div class="product-info">
+                    <h3 class="product-title">Sepatu Sneakers Sport</h3>
+                    <p class="product-price">Rp 499.000</p>
+                    <button class="add-to-cart" data-id="1" data-name="Sepatu Sneakers Sport" data-price="499000" data-img="https://images.unsplash.com/photo-1542291026-7eec264c27ff?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80">Tambah ke Keranjang</button>
+                </div>
+            </div>
+
+            <!-- Product 2 -->
+            <div class="product">
+                <img src="https://images.unsplash.com/photo-1553062407-98eeb64c6a62?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80" alt="Tas Ransel">
+                <div class="product-info">
+                    <h3 class="product-title">Tas Ransel Premium</h3>
+                    <p class="product-price">Rp 399.000</p>
+                    <button class="add-to-cart" data-id="2" data-name="Tas Ransel Premium" data-price="399000" data-img="https://images.unsplash.com/photo-1553062407-98eeb64c6a62?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80">Tambah ke Keranjang</button>
+                </div>
+            </div>
+
+            <!-- Product 3 -->
+            <div class="product">
+                <img src="https://images.unsplash.com/photo-1598033129183-c4f50c736f10?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80" alt="Kemeja Pria">
+                <div class="product-info">
+                    <h3 class="product-title">Kemeja Pria Formal</h3>
+                    <p class="product-price">Rp 299.000</p>
+                    <button class="add-to-cart" data-id="3" data-name="Kemeja Pria Formal" data-price="299000" data-img="https://images.unsplash.com/photo-1598033129183-c4f50c736f10?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80">Tambah ke Keranjang</button>
+                </div>
+            </div>
+
+            <!-- Product 4 -->
+            <div class="product">
+                <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80" alt="Headphone Wireless">
+                <div class="product-info">
+                    <h3 class="product-title">Headphone Wireless</h3>
+                    <p class="product-price">Rp 799.000</p>
+                    <button class="add-to-cart" data-id="4" data-name="Headphone Wireless" data-price="799000" data-img="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80">Tambah ke Keranjang</button>
+                </div>
+            </div>
+
+            <!-- Product 5 -->
+            <div class="product">
+                <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80" alt="Smartwatch">
+                <div class="product-info">
+                    <h3 class="product-title">Smartwatch Sport</h3>
+                    <p class="product-price">Rp 899.000</p>
+                    <button class="add-to-cart" data-id="5" data-name="Smartwatch Sport" data-price="899000" data-img="https://images.unsplash.com/photo-1523275335684-37898b6baf30?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80">Tambah ke Keranjang</button>
+                </div>
+            </div>
+
+            <!-- Product 6 -->
+            <div class="product">
+                <img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80" alt="Kaos Oblong">
+                <div class="product-info">
+                    <h3 class="product-title">Kaos Oblong Casual</h3>
+                    <p class="product-price">Rp 99.000</p>
+                    <button class="add-to-cart" data-id="6" data-name="Kaos Oblong Casual" data-price="99000" data-img="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80">Tambah ke Keranjang</button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Cart Section -->
+    <div class="overlay" id="overlay"></div>
+    <div class="cart" id="cart">
+        <button class="close-cart" id="closeCart">×</button>
+        <h2>Keranjang Belanja</h2>
+        <div class="cart-items" id="cartItems">
+            <!-- Cart items will be added here dynamically -->
+            <div class="empty-cart-message" style="text-align: center; padding: 2rem; color: #777;">
+                Keranjang belanja Anda masih kosong
+            </div>
+        </div>
+        <div class="cart-total" id="cartTotal">Total: Rp 0</div>
+        <button class="checkout-btn" id="checkoutBtn">Checkout</button>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification">
+        Produk telah ditambahkan ke keranjang!
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <p>&copy; 2023 TokoOnline. All rights reserved.</p>
+            <p>Website E-commerce Sederhana</p>
+        </div>
+    </footer>
+
+    <script>
+        // Elements
+        const cartButton = document.getElementById('cartButton');
+        const closeCart = document.getElementById('closeCart');
+        const overlay = document.getElementById('overlay');
+        const cart = document.getElementById('cart');
+        const cartItems = document.getElementById('cartItems');
+        const cartTotal = document.getElementById('cartTotal');
+        const cartCount = document.querySelector('.cart-count');
+        const checkoutBtn = document.getElementById('checkoutBtn');
+        const addToCartButtons = document.querySelectorAll('.add-to-cart');
+        const notification = document.getElementById('notification');
+        
+        // Cart data
+        let cartData = JSON.parse(localStorage.getItem('cartData')) || [];
+        
+        // Initialize cart
+        updateCart();
+        
+        // Open cart
+        cartButton.addEventListener('click', () => {
+            cart.classList.add('open');
+            overlay.classList.add('open');
+        });
+        
+        // Close cart
+        closeCart.addEventListener('click', () => {
+            cart.classList.remove('open');
+            overlay.classList.remove('open');
+        });
+        
+        overlay.addEventListener('click', () => {
+            cart.classList.remove('open');
+            overlay.classList.remove('open');
+        });
+        
+        // Add to cart
+        addToCartButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const id = button.getAttribute('data-id');
+                const name = button.getAttribute('data-name');
+                const price = parseInt(button.getAttribute('data-price'));
+                const img = button.getAttribute('data-img');
+                
+                // Check if product already in cart
+                const existingItem = cartData.find(item => item.id === id);
+                
+                if (existingItem) {
+                    existingItem.quantity += 1;
+                } else {
+                    cartData.push({
+                        id,
+                        name,
+                        price,
+                        img,
+                        quantity: 1
+                    });
+                }
+                
+                // Show notification
+                showNotification('Produk telah ditambahkan ke keranjang!');
+                
+                updateCart();
+                
+                // Save to localStorage
+                localStorage.setItem('cartData', JSON.stringify(cartData));
+                
+                // Show cart after adding item
+                cart.classList.add('open');
+                overlay.classList.add('open');
+            });
+        });
+        
+        // Show notification
+        function showNotification(message) {
+            notification.textContent = message;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Update cart
+        function updateCart() {
+            // Clear cart items
+            cartItems.innerHTML = '';
+            
+            if (cartData.length === 0) {
+                cartItems.innerHTML = '<div class="empty-cart-message" style="text-align: center; padding: 2rem; color: #777;">Keranjang belanja Anda masih kosong</div>';
+            } else {
+                // Add items to cart
+                let total = 0;
+                cartData.forEach(item => {
+                    const itemTotal = item.price * item.quantity;
+                    total += itemTotal;
+                    
+                    const cartItem = document.createElement('div');
+                    cartItem.classList.add('cart-item');
+                    cartItem.innerHTML = `
+                        <img src="${item.img}" alt="${item.name}">
+                        <div class="cart-item-info">
+                            <div class="cart-item-title">${item.name}</div>
+                            <div class="cart-item-price">Rp ${item.price.toLocaleString('id-ID')}</div>
+                            <div class="cart-item-quantity">
+                                <button class="quantity-btn minus" data-id="${item.id}">-</button>
+                                <input type="number" class="quantity-input" value="${item.quantity}" min="1" data-id="${item.id}">
+                                <button class="quantity-btn plus" data-id="${item.id}">+</button>
+                            </div>
+                            <button class="remove-item" data-id="${item.id}">Hapus</button>
+                        </div>
+                    `;
+                    
+                    cartItems.appendChild(cartItem);
+                });
+            }
+            
+            // Update total
+            cartTotal.textContent = `Total: Rp ${total.toLocaleString('id-ID')}`;
+            
+            // Update cart count
+            const totalItems = cartData.reduce((acc, item) => acc + item.quantity, 0);
+            cartCount.textContent = totalItems;
+            
+            // Add event listeners to quantity buttons
+            const minusButtons = document.querySelectorAll('.minus');
+            const plusButtons = document.querySelectorAll('.plus');
+            const quantityInputs = document.querySelectorAll('.quantity-input');
+            const removeButtons = document.querySelectorAll('.remove-item');
+            
+            minusButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const id = button.getAttribute('data-id');
+                    const item = cartData.find(item => item.id === id);
+                    
+                    if (item.quantity > 1) {
+                        item.quantity -= 1;
+                        updateCart();
+                        localStorage.setItem('cartData', JSON.stringify(cartData));
+                    }
+                });
+            });
+            
+            plusButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const id = button.getAttribute('data-id');
+                    const item = cartData.find(item => item.id === id);
+                    
+                    item.quantity += 1;
+                    updateCart();
+                    localStorage.setItem('cartData', JSON.stringify(cartData));
+                });
+            });
+            
+            quantityInputs.forEach(input => {
+                input.addEventListener('change', () => {
+                    const id = input.getAttribute('data-id');
+                    const item = cartData.find(item => item.id === id);
+                    
+                    const newQuantity = parseInt(input.value) || 1;
+                    item.quantity = newQuantity < 1 ? 1 : newQuantity;
+                    
+                    updateCart();
+                    localStorage.setItem('cartData', JSON.stringify(cartData));
+                });
+            });
+            
+            removeButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const id = button.getAttribute('data-id');
+                    cartData = cartData.filter(item => item.id !== id);
+                    updateCart();
+                    localStorage.setItem('cartData', JSON.stringify(cartData));
+                    showNotification('Produk telah dihapus dari keranjang');
+                });
+            });
+        }
+        
+        // Checkout
+        checkoutBtn.addEventListener('click', () => {
+            if (cartData.length === 0) {
+                showNotification('Keranjang belanja Anda kosong!');
+                return;
+            }
+            
+            alert('Terima kasih telah berbelanja! Pesanan Anda sedang diproses.\n\nTotal Pembayaran: ' + cartTotal.textContent);
+            cartData = [];
+            updateCart();
+            localStorage.removeItem('cartData');
+            cart.classList.remove('open');
+            overlay.classList.remove('open');
+        });
+    </script>
+</body>
+</html>
